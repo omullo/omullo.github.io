@@ -1,24 +1,16 @@
-# Dependencies
 node_modules/
-package-lock.json
-yarn.lock
-
-# IDE
+.next/
+out/
+.env.local
+.env.*.local
+*.log
+.DS_Store
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Build outputs
-_site/
+dist/
+build/
+package-lock.json
+yarn.lock
 .jekyll-cache/
 .bundle/
-
-# Environment variables
-.env
-.env.local
-
-# OS files
 Thumbs.db
