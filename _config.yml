@@ -1,1 +1,28 @@
-theme: jekyll-theme-architect
+title: Frank Omullo - Senior Software Engineer
+description: Full-stack development, fintech solutions, and technology consulting
+author: Frank Omullo
+email: frank@omullo.com
+url: https://omullo.github.io
+repository: omullo/omullo.github.io
+
+# Build settings
+markdown: kramdown
+theme: null
+
+# Exclude files/directories
+exclude:
+  - .git
+  - .gitignore
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - README.md
+  - SECURITY.md
+  - LICENSE
+
+# Include files/directories
+include:
+  - .github
+
+# Permalink structure (though not used for static HTML)
+permalink: /:title/

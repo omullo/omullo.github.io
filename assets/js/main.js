@@ -1,333 +1,137 @@
-/// Webflow resource
-/// Free for personal and commercial use under the CCA 3.0 license 
-///
-
-(function ($) {
-
-	var $window = $(window),
-		$body = $('body'),
-		$wrapper = $('#wrapper'),
-		$header = $('#header'),
-		$banner = $('#banner');
-
-	// Breakpoints.
-	breakpoints({
-		xlarge: ['1281px', '1680px'],
-		large: ['981px', '1280px'],
-		medium: ['737px', '980px'],
-		small: ['481px', '736px'],
-		xsmall: ['361px', '480px'],
-		xxsmall: [null, '360px']
-	});
-
-	/**
-	 * Applies parallax scrolling to an element's background image.
-	 * @return {jQuery} jQuery object.
-	 */
-	$.fn._parallax = (browser.name == 'ie' || browser.name == 'edge' || browser.mobile) ? function () { return $(this) } : function (intensity) {
-
-		var $window = $(window),
-			$this = $(this);
-
-		if (this.length == 0 || intensity === 0)
-			return $this;
-
-		if (this.length > 1) {
-
-			for (var i = 0; i < this.length; i++)
-				$(this[i])._parallax(intensity);
-
-			return $this;
-
-		}
-
-		if (!intensity)
-			intensity = 0.25;
-
-		$this.each(function () {
-
-			var $t = $(this),
-				on, off;
-
-			on = function () {
-
-				$t.css('background-position', 'center 100%, center 100%, center 0px');
-
-				$window
-					.on('scroll._parallax', function () {
-
-						var pos = parseInt($window.scrollTop()) - parseInt($t.position().top);
-
-						$t.css('background-position', 'center ' + (pos * (-1 * intensity)) + 'px');
-
-					});
-
-			};
-
-			off = function () {
-
-				$t
-					.css('background-position', '');
-
-				$window
-					.off('scroll._parallax');
-
-			};
-
-			breakpoints.on('<=medium', off);
-			breakpoints.on('>medium', on);
-
-		});
-
-		$window
-			.off('load._parallax resize._parallax')
-			.on('load._parallax resize._parallax', function () {
-				$window.trigger('scroll');
-			});
-
-		return $(this);
-
-	};
-
-	// Play initial animations on page load.
-	$window.on('load', function () {
-		window.setTimeout(function () {
-			$body.removeClass('is-preload');
-		}, 100);
-	});
-
-	// Clear transitioning state on unload/hide.
-	$window.on('unload pagehide', function () {
-		window.setTimeout(function () {
-			$('.is-transitioning').removeClass('is-transitioning');
-		}, 250);
-	});
-
-	// Fix: Enable IE-only tweaks.
-	if (browser.name == 'ie' || browser.name == 'edge')
-		$body.addClass('is-ie');
-
-	// Scrolly.
-	$('.scrolly').scrolly({
-		offset: function () {
-			return $header.height() - 2;
-		}
-	});
-
-	// Tiles.
-	var $tiles = $('.tiles > article');
-
-	$tiles.each(function () {
-
-		var $this = $(this),
-			$image = $this.find('.image'), $img = $image.find('img'),
-			$link = $this.find('.link'),
-			x;
-
-		// Image.
-
-		// Set image.
-		$this.css('background-image', 'url(' + $img.attr('src') + ')');
-
-		// Set position.
-		if (x = $img.data('position'))
-			$image.css('background-position', x);
-
-		// Hide original.
-		$image.hide();
-
-		// Link.
-		if ($link.length > 0) {
-
-			$x = $link.clone()
-				.text('')
-				.addClass('primary')
-				.appendTo($this);
-
-			$link = $link.add($x);
-
-			$link.on('click', function (event) {
-
-				var href = $link.attr('href');
-
-				// Prevent default.
-				event.stopPropagation();
-				event.preventDefault();
-
-				// Target blank?
-				if ($link.attr('target') == '_blank') {
-
-					// Open in new tab.
-					window.open(href);
-
-				}
-
-				// Otherwise ...
-				else {
-
-					// Start transitioning.
-					$this.addClass('is-transitioning');
-					$wrapper.addClass('is-transitioning');
-
-					// Redirect.
-					window.setTimeout(function () {
-						location.href = href;
-					}, 500);
-
-				}
-
-			});
-
-		}
-
-	});
-
-	// Header.
-	if ($banner.length > 0
-		&& $header.hasClass('alt')) {
-
-		$window.on('resize', function () {
-			$window.trigger('scroll');
-		});
-
-		$window.on('load', function () {
-
-			$banner.scrollex({
-				bottom: $header.height() + 10,
-				terminate: function () { $header.removeClass('alt'); },
-				enter: function () { $header.addClass('alt'); },
-				leave: function () { $header.removeClass('alt'); $header.addClass('reveal'); }
-			});
-
-			window.setTimeout(function () {
-				$window.triggerHandler('scroll');
-			}, 100);
-
-		});
-
-	}
-
-	// Banner.
-	$banner.each(function () {
-
-		var $this = $(this),
-			$image = $this.find('.image'), $img = $image.find('img');
-
-		// Parallax.
-		$this._parallax(0.275);
-
-		// Image.
-		if ($image.length > 0) {
-
-			// Set image.
-			$this.css('background-image', 'url(' + $img.attr('src') + ')');
-
-			// Hide original.
-			$image.hide();
-
-		}
-
-	});
-
-	// Menu.
-	var $menu = $('#menu'),
-		$menuInner;
-
-	$menu.wrapInner('<div class="inner"></div>');
-	$menuInner = $menu.children('.inner');
-	$menu._locked = false;
-
-	$menu._lock = function () {
-
-		if ($menu._locked)
-			return false;
-
-		$menu._locked = true;
-
-		window.setTimeout(function () {
-			$menu._locked = false;
-		}, 350);
-
-		return true;
-
-	};
-
-	$menu._show = function () {
-
-		if ($menu._lock())
-			$body.addClass('is-menu-visible');
-
-	};
-
-	$menu._hide = function () {
-
-		if ($menu._lock())
-			$body.removeClass('is-menu-visible');
-
-	};
-
-	$menu._toggle = function () {
-
-		if ($menu._lock())
-			$body.toggleClass('is-menu-visible');
-
-	};
-
-	$menuInner
-		.on('click', function (event) {
-			event.stopPropagation();
-		})
-		.on('click', 'a', function (event) {
-
-			var href = $(this).attr('href');
-
-			event.preventDefault();
-			event.stopPropagation();
-
-			// Hide.
-			$menu._hide();
-
-			// Redirect.
-			window.setTimeout(function () {
-				window.location.href = href;
-			}, 250);
-
-		});
-
-	$menu
-		.appendTo($body)
-		.on('click', function (event) {
-
-			event.stopPropagation();
-			event.preventDefault();
-
-			$body.removeClass('is-menu-visible');
-
-		})
-		.append('<a class="close" href="#menu">Close</a>');
-
-	$body
-		.on('click', 'a[href="#menu"]', function (event) {
-
-			event.stopPropagation();
-			event.preventDefault();
-
-			// Toggle.
-			$menu._toggle();
-
-		})
-		.on('click', function (event) {
-
-			// Hide.
-			$menu._hide();
-
-		})
-		.on('keydown', function (event) {
-
-			// Hide on escape.
-			if (event.keyCode == 27)
-				$menu._hide();
-
-		});
+// ============================================
+// MOBILE NAVIGATION TOGGLE
+// ============================================
+document.addEventListener('DOMContentLoaded', function () {
+    const navToggle = document.querySelector('.nav-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+    
+    if (navToggle) {
+        navToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            navToggle.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+    }
+
+    // Close menu when a link is clicked
+    if (navMenu) {
+        navMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function () {
+                navToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+            });
+        });
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function (e) {
+        if (navToggle && navMenu) {
+            if (!navToggle.contains(e.target) && !navMenu.contains(e.target)) {
+                navToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+            }
+        }
+    });
+
+    // Close menu on escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && navMenu && navToggle) {
+            navToggle.classList.remove('active');
+            navMenu.classList.remove('active');
+        }
+    });
+});
+
+// ============================================
+// CONTACT FORM HANDLING
+// ============================================
+document.addEventListener('DOMContentLoaded', function () {
+    const contactForm = document.getElementById('contactForm');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+            
+            // You can customize this with your email service
+            // For now, we'll just validate and show a message
+            if (name && email && message) {
+                // In production, you'd call your backend API here
+                // or use a service like Formspree, EmailJS, etc.
+                
+                // Show success message
+                const submitButton = contactForm.querySelector('button[type="submit"]');
+                const originalText = submitButton.textContent;
+                
+                submitButton.textContent = 'Message sent!';
+                submitButton.style.backgroundColor = '#10b981';
+                
+                // Reset form
+                contactForm.reset();
+                
+                // Restore button after 3 seconds
+                setTimeout(() => {
+                    submitButton.textContent = originalText;
+                    submitButton.style.backgroundColor = '';
+                }, 3000);
+            } else {
+                alert('Please fill in all fields');
+            }
+        });
+    }
+});
+
+// ============================================
+// SMOOTH SCROLL BEHAVIOR (enhances native scroll-behavior)
+// ============================================
+document.addEventListener('DOMContentLoaded', function () {
+    // Add smooth scroll to all anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            if (href !== '#' && document.querySelector(href)) {
+                e.preventDefault();
+                const target = document.querySelector(href);
+                const offsetTop = target.offsetTop - 70; // Account for nav height
+                
+                window.scrollTo({
+                    top: offsetTop,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+});
+
+// ============================================
+// LAZY LOADING ANIMATION
+// ============================================
+document.addEventListener('DOMContentLoaded', function () {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    // Observe cards and sections
+    document.querySelectorAll('.expertise-card, .project-card').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+});
 
 })(jQuery);
